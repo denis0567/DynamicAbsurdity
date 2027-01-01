@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "package": "ru.absurdity.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EntityVisibilityMixin",
+    "DisplayEntityAccessor",
+    "ItemDisplayAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

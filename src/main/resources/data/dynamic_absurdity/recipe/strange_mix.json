@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "dynamic_absurdity:star_dust",
+    "dynamic_absurdity:doubt_dust"
+  ],
+  "result": {
+    "id": "dynamic_absurdity:strange_mix",
+    "count": 2
+  }
+}

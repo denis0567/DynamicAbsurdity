@@ -19,10 +19,23 @@ public class AbsurdMod implements ModInitializer {
     @Override
     public void onInitialize() {
         Config.load();
+        Powders.register();
 
-        ServerTickEvents.END_SERVER_TICK.register(Engine::tick);
-        ServerLifecycleEvents.SERVER_STARTED.register(server -> Engine.reset());
-        ServerLifecycleEvents.SERVER_STOPPING.register(server -> Engine.stopAll(server));
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            Engine.tick(server);
+            Powders.tick(server);
+            Sofa.tick(server);
+        });
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            Engine.reset();
+            Powders.clear();
+            Sofa.clear();
+        });
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
+            Engine.stopAll(server);
+            Sofa.clear();
+            Powders.clear();
+        });
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> Engine.actorLoaded(entity));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Jail.onJoin(handler.player));
 

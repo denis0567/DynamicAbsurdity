@@ -5,11 +5,18 @@
   "name": "Dynamic Absurdity",
   "description": "Мир, который над тобой издевается.",
   "environment": "*",
-  "entrypoints": { "main": ["ru.absurdity.AbsurdMod"] },
+  "entrypoints": {
+    "main": [
+      "ru.absurdity.AbsurdMod"
+    ]
+  },
   "depends": {
     "fabricloader": ">=0.18.0",
     "minecraft": "1.21.11",
     "java": ">=21",
     "fabric-api": "*"
-  }
+  },
+  "mixins": [
+    "dynamic_absurdity.mixins.json"
+  ]
 }

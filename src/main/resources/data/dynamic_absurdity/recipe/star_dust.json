@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:glowstone_dust",
+    "minecraft:sugar",
+    "minecraft:gold_nugget"
+  ],
+  "result": {
+    "id": "dynamic_absurdity:star_dust",
+    "count": 2
+  }
+}

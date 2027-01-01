@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:gunpowder",
+    "minecraft:bone_meal",
+    "minecraft:ink_sac"
+  ],
+  "result": {
+    "id": "dynamic_absurdity:doubt_dust",
+    "count": 2
+  }
+}

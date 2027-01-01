@@ -36,12 +36,14 @@ public final class Engine {
     }
 
     public static void actorLoaded(Entity entity) {
-        if (entity.getCommandTags().contains(Util.TAG)) LOADED_ACTORS.add(entity);
+        if (entity.getCommandTags().contains(Util.TAG) || entity.getCommandTags().contains(Sofa.TAG)) {
+            LOADED_ACTORS.add(entity);
+        }
     }
 
     private static void discardOrphans() {
         for (Entity entity : LOADED_ACTORS) {
-            if (SCENES.values().stream().noneMatch(scene -> scene.actors.contains(entity))) entity.discard();
+            if (SCENES.values().stream().noneMatch(scene -> scene.actors.contains(entity)) && !Sofa.owns(entity)) entity.discard();
         }
         LOADED_ACTORS.clear();
     }
