@@ -31,6 +31,9 @@ public class Memory extends PersistentState {
         public int job = -1;
         public int wanted;
         public int reputation;
+        public int account;
+        public boolean phoneGiven;
+        public List<String> inbox = new ArrayList<>();
         public List<String> history = new ArrayList<>();
         public JailRecord jail;
     }
@@ -42,6 +45,7 @@ public class Memory extends PersistentState {
 
     private static class Data {
         Map<String, Player> players = new HashMap<>();
+        List<String> board = new ArrayList<>();
     }
 
     private final Data data;
@@ -61,15 +65,31 @@ public class Memory extends PersistentState {
         return new Memory(data);
     }
 
+    /** Строка в NBT не длиннее 65535 байт, поэтому режем на части. "json" читается из старых миров. */
     private static final Codec<Memory> CODEC = RecordCodecBuilder.create(instance -> instance.group(
-            Codec.STRING.optionalFieldOf("json", "{}").forGetter((Memory m) -> GSON.toJson(m.data))
-    ).apply(instance, Memory::fromJson));
+            Codec.STRING.optionalFieldOf("json", "{}").forGetter((Memory m) -> "{}"),
+            Codec.STRING.listOf().optionalFieldOf("parts", List.of()).forGetter((Memory m) -> m.parts())
+    ).apply(instance, (old, parts) -> fromJson(parts.isEmpty() ? old : String.join("", parts))));
+
+    private List<String> parts() {
+        String json = GSON.toJson(data);
+        List<String> result = new ArrayList<>();
+        for (int i = 0; i < json.length(); i += 16000) {
+            result.add(json.substring(i, Math.min(json.length(), i + 16000)));
+        }
+        return result;
+    }
 
     private static final PersistentStateType<Memory> TYPE = new PersistentStateType<>(
             "dynamic_absurdity", () -> new Memory(new Data()), CODEC, DataFixTypes.SAVED_DATA_COMMAND_STORAGE);
 
     public static Memory of(MinecraftServer server) {
         return server.getOverworld().getPersistentStateManager().getOrCreate(TYPE);
+    }
+
+    public List<String> board() {
+        if (data.board == null) data.board = new ArrayList<>();
+        return data.board;
     }
 
     /** После любого изменения вызывай markDirty(). */

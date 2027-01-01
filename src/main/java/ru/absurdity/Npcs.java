@@ -1,9 +1,7 @@
 package ru.absurdity;
 
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
 import net.minecraft.entity.passive.VillagerEntity;
-import net.minecraft.entity.passive.WanderingTraderEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -28,7 +26,7 @@ public final class Npcs {
     public static final String TAG = "absurd_npc";
 
     private static class Npc {
-        WanderingTraderEntity entity;
+        NpcEntity entity;
         boolean boss;
         int left;
     }
@@ -46,7 +44,7 @@ public final class Npcs {
     public static boolean spawn(ServerPlayerEntity player, boolean boss) {
         BlockPos spot = Util.spotNear(player, 5);
         if (spot == null) return false;
-        WanderingTraderEntity entity = EntityType.WANDERING_TRADER.create(Util.world(player),
+        NpcEntity entity = (boss ? NpcEntity.BOSS : NpcEntity.DEALER).create(Util.world(player),
                 net.minecraft.entity.SpawnReason.EVENT);
         if (entity == null) return false;
         entity.refreshPositionAndAngles(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, 0, 0);
@@ -74,7 +72,7 @@ public final class Npcs {
     }
 
     /** Чем выше розыск, тем дороже. */
-    private static void stock(WanderingTraderEntity trader, int wanted) {
+    private static void stock(NpcEntity trader, int wanted) {
         TradeOfferList offers = trader.getOffers();
         offers.clear();
         int extra = wanted * 3;
@@ -84,6 +82,7 @@ public final class Npcs {
         sell(offers, 9 + extra, new ItemStack(Powders.byName("doubt_dust")));
         sell(offers, 25 + extra, new ItemStack(Items.ENDER_PEARL, 4));
         sell(offers, 60 + extra, new ItemStack(Items.TOTEM_OF_UNDYING));
+        sell(offers, 30 + extra, new ItemStack(Phone.ITEM));
         buy(offers, Items.WHEAT, 16, 5);
         buy(offers, Items.CARROT, 16, 5);
         buy(offers, Items.IRON_INGOT, 4, 6);

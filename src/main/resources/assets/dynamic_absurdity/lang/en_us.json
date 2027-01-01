@@ -6,5 +6,8 @@
   "item.dynamic_absurdity.strange_mix": "Strange Mix",
   "item.dynamic_absurdity.flying_sofa": "Old Flying Sofa",
   "item.dynamic_absurdity.coin": "Coin",
-  "item.dynamic_absurdity.bill": "Bill (10 coins)"
+  "item.dynamic_absurdity.bill": "Bill (10 coins)",
+  "item.dynamic_absurdity.phone": "Smartphone",
+  "entity.dynamic_absurdity.dealer": "Basement Gena",
+  "entity.dynamic_absurdity.boss": "Uncle Tolik"
 }

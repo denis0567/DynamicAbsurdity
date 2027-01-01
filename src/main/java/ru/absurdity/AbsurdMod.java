@@ -9,6 +9,9 @@ import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.item.ItemStack;
 import net.minecraft.entity.passive.AnimalEntity;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
@@ -24,6 +27,10 @@ public class AbsurdMod implements ModInitializer {
         Config.load();
         Powders.register();
         Fx.register();
+        Phone.register();
+        NpcEntity.register();
+        FabricDefaultAttributeRegistry.register(NpcEntity.DEALER, MobEntity.createMobAttributes());
+        FabricDefaultAttributeRegistry.register(NpcEntity.BOSS, MobEntity.createMobAttributes());
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             Engine.tick(server);
@@ -33,6 +40,7 @@ public class AbsurdMod implements ModInitializer {
             Npcs.tick(server);
             Boss.tick(server);
             Wanted.tick(server);
+            Phone.tick(server);
         });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             Engine.reset();
@@ -44,13 +52,24 @@ public class AbsurdMod implements ModInitializer {
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             Engine.stopAll(server);
+            Phone.stop(server);
             Sofa.clear();
             Powders.clear();
             Illusions.clear();
             Npcs.clear();
         });
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> Engine.actorLoaded(entity));
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Jail.onJoin(handler.player));
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            Jail.onJoin(handler.player);
+            // Первый вход: выдаём смартфон
+            Memory memory = Memory.of(server);
+            Memory.Player data = memory.player(handler.player.getUuid());
+            if (!data.phoneGiven) {
+                data.phoneGiven = true;
+                memory.markDirty();
+                handler.player.getInventory().offerOrDrop(new ItemStack(Phone.ITEM));
+            }
+        });
 
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
             if (!(source.getAttacker() instanceof ServerPlayerEntity player)) return;

@@ -47,6 +47,8 @@ public final class Powders {
         SOFA_ITEM = item("flying_sofa", Item::new);
         Money.COIN = item("coin", Item::new);
         Money.BILL = item("bill", Item::new);
+        Phone.ITEM = item("phone", PhoneItem::new);
+        ITEMS.add(Phone.ITEM);
         ITEMS.add(Money.COIN);
         ITEMS.add(Money.BILL);
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> ITEMS.forEach(entries::add));

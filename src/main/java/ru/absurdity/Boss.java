@@ -123,7 +123,7 @@ public final class Boss {
             if (!data.reminded && left > 0 && left < TERM / 2) {
                 data.reminded = true;
                 memory.markDirty();
-                Util.say(player, "СМС от «Толик»: половина срока прошла. Долг " + data.debt + ".", Formatting.YELLOW);
+                Phone.sms(player, "Толик", "половина срока прошла. долг " + data.debt);
             } else if (left <= 0 && !Engine.busy(player) && !player.isSpectator() && !player.isCreative()
                     && Config.enabled("collectors")) {
                 Engine.trigger(player, "collectors");
@@ -141,7 +141,7 @@ public final class Boss {
             data.reminded = true;
             data.reputation--;
             memory.markDirty();
-            Util.say(player, "СМС от «Толик»: теперь ты должен " + data.debt + ". Завтра зайдём.", Formatting.RED);
+            Phone.sms(player, "Толик", "теперь ты должен " + data.debt + ". завтра зайдём");
         }
     }
 }

@@ -73,6 +73,40 @@ public final class Illusions {
         return any;
     }
 
+    /** Стоит перед игроком две секунды, чтобы попасть на снимок. */
+    public static boolean photoGuest(ServerPlayerEntity player) {
+        ServerWorld world = Util.world(player);
+        if (Util.RANDOM.nextInt(3) == 0) return true; // обычный снимок, без сюрпризов
+        var look = player.getRotationVector();
+        BlockPos spot = null;
+        for (int distance = 6; distance >= 5 && spot == null; distance--) {
+            for (int dy = 2; dy >= -3; dy--) {
+                BlockPos pos = BlockPos.ofFloored(player.getX() + look.x * distance, player.getY() + dy,
+                        player.getZ() + look.z * distance);
+                if (Util.isStandable(world, pos)) {
+                    spot = pos;
+                    break;
+                }
+            }
+        }
+        if (spot == null) return true;
+        MobEntity mob = (Util.RANDOM.nextBoolean() ? EntityType.ENDERMAN : EntityType.VILLAGER)
+                .create(world, net.minecraft.entity.SpawnReason.EVENT);
+        if (mob == null) return true;
+        mob.refreshPositionAndAngles(spot.getX() + 0.5, spot.getY(), spot.getZ() + 0.5, player.getYaw() + 180, 0);
+        mob.addCommandTag(TAG);
+        mob.setAiDisabled(true);
+        mob.setSilent(true);
+        mob.setInvulnerable(true);
+        Phantom phantom = new Phantom();
+        phantom.viewer = player.getUuid();
+        phantom.mob = mob;
+        phantom.left = 40;
+        PHANTOMS.add(phantom);
+        if (!world.spawnEntity(mob)) PHANTOMS.remove(phantom);
+        return true;
+    }
+
     public static boolean fakeOre(ServerPlayerEntity player) {
         ServerWorld world = Util.world(player);
         BlockPos origin = player.getBlockPos();

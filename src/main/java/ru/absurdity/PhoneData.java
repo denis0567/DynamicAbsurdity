@@ -1,0 +1,15 @@
+package ru.absurdity;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** То, что сервер показывает на экране. Передаётся как JSON. */
+public class PhoneData {
+    public int cash;
+    public int account;
+    public int debt;
+    public int wanted;
+    public List<String> messages = new ArrayList<>();
+    public List<String> board = new ArrayList<>();
+    public List<String> players = new ArrayList<>();
+}

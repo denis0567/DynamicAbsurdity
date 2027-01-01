@@ -47,6 +47,32 @@ public final class Commands {
                                     if (!Fx.NAMES.contains(effect)) return 0;
                                     return Fx.send(context.getSource().getPlayerOrThrow(), effect, 20) ? 1 : 0;
                                 })))
+                .then(literal("answer").executes(context -> Phone.answer(context.getSource().getPlayerOrThrow()) ? 1 : 0))
+                .then(literal("phone")
+                        .then(literal("deposit").then(argument("amount", IntegerArgumentType.integer(1))
+                                .executes(context -> Phone.deposit(context.getSource().getPlayerOrThrow(),
+                                        IntegerArgumentType.getInteger(context, "amount")) ? 1 : 0)))
+                        .then(literal("withdraw").then(argument("amount", IntegerArgumentType.integer(1))
+                                .executes(context -> Phone.withdraw(context.getSource().getPlayerOrThrow(),
+                                        IntegerArgumentType.getInteger(context, "amount")) ? 1 : 0)))
+                        .then(literal("transfer").then(argument("name", StringArgumentType.word())
+                                .then(argument("amount", IntegerArgumentType.integer(1))
+                                        .executes(context -> Phone.transfer(context.getSource().getPlayerOrThrow(),
+                                                StringArgumentType.getString(context, "name"),
+                                                IntegerArgumentType.getInteger(context, "amount")) ? 1 : 0))))
+                        .then(literal("repay").executes(context ->
+                                Phone.repay(context.getSource().getPlayerOrThrow()) ? 1 : 0))
+                        .then(literal("post").then(argument("text", StringArgumentType.greedyString())
+                                .executes(context -> Phone.post(context.getSource().getPlayerOrThrow(),
+                                        StringArgumentType.getString(context, "text")) ? 1 : 0)))
+                        .then(literal("order").then(argument("number", IntegerArgumentType.integer(0, 3))
+                                .executes(context -> Phone.order(context.getSource().getPlayerOrThrow(),
+                                        IntegerArgumentType.getInteger(context, "number")) ? 1 : 0)))
+                        .then(literal("call").then(argument("name", StringArgumentType.word())
+                                .executes(context -> Phone.call(context.getSource().getPlayerOrThrow(),
+                                        StringArgumentType.getString(context, "name")) ? 1 : 0)))
+                        .then(literal("photo").executes(context ->
+                                Phone.photo(context.getSource().getPlayerOrThrow()) ? 1 : 0)))
                 .then(literal("trigger")
                         .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                         .then(argument("event", StringArgumentType.word())

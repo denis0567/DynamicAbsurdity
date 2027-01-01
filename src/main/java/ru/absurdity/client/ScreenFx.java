@@ -2,6 +2,7 @@ package ru.absurdity.client;
 
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.util.ScreenshotRecorder;
 import net.minecraft.util.Identifier;
 import ru.absurdity.mixin.client.GameRendererAccessor;
 
@@ -16,6 +17,7 @@ public final class ScreenFx {
     private static String effect = "";
     private static int left;
     private static int age;
+    private static int photoIn;
 
     private ScreenFx() {}
 
@@ -52,8 +54,18 @@ public final class ScreenFx {
         left = 0;
     }
 
+    /** Снимок через полсекунды: экран телефона уже закрыт, гость уже появился. */
+    public static void takePhoto() {
+        photoIn = 12;
+    }
+
     public static void tick(MinecraftClient client) {
         if (client.isPaused()) return;
+        if (photoIn > 0 && --photoIn == 0) {
+            ScreenshotRecorder.saveScreenshot(client.runDirectory, client.getFramebuffer(), message -> client.execute(() -> {
+                if (client.player != null) client.player.sendMessage(message, false);
+            }));
+        }
         if (left > 0) {
             left--;
             age++;
