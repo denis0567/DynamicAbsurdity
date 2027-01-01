@@ -14,10 +14,12 @@ import java.util.UUID;
 public final class Engine {
     public static final List<String> EVENT_IDS = List.of(
             "bed_traitor", "animal_mafia", "golem_trial", "chicken_rain", "fake_creeper",
-            "whisper", "fake_join", "talking_item", "tax_pig");
+            "whisper", "fake_join", "talking_item", "tax_pig", "phantoms", "fake_ore", "screen_glitch",
+            "collectors", "hunters", "dealer", "tolik", "village_npcs");
     /** События, которые режиссёр запускает сам по таймеру. */
     private static final List<String> RANDOM_EVENTS = List.of(
-            "chicken_rain", "fake_creeper", "whisper", "fake_join", "talking_item", "tax_pig");
+            "chicken_rain", "fake_creeper", "whisper", "fake_join", "talking_item", "tax_pig",
+            "phantoms", "fake_ore", "screen_glitch");
 
     private static final Map<UUID, Scene> SCENES = new HashMap<>();
     private static final Map<UUID, Long> NEXT_EVENT = new HashMap<>();
@@ -36,14 +38,16 @@ public final class Engine {
     }
 
     public static void actorLoaded(Entity entity) {
-        if (entity.getCommandTags().contains(Util.TAG) || entity.getCommandTags().contains(Sofa.TAG)) {
+        if (entity.getCommandTags().contains(Util.TAG) || entity.getCommandTags().contains(Sofa.TAG)
+                || entity.getCommandTags().contains(Npcs.TAG) || entity.getCommandTags().contains(Illusions.TAG)) {
             LOADED_ACTORS.add(entity);
         }
     }
 
     private static void discardOrphans() {
         for (Entity entity : LOADED_ACTORS) {
-            if (SCENES.values().stream().noneMatch(scene -> scene.actors.contains(entity)) && !Sofa.owns(entity)) entity.discard();
+            if (SCENES.values().stream().noneMatch(scene -> scene.actors.contains(entity)) 
+                    && !Sofa.owns(entity) && !Npcs.owns(entity) && !Illusions.owns(entity)) entity.discard();
         }
         LOADED_ACTORS.clear();
     }
@@ -150,6 +154,13 @@ public final class Engine {
             case "fake_join" -> Pranks.fakeJoin(player);
             case "talking_item" -> Pranks.talkingItem(player);
             case "tax_pig" -> TaxPig.start(player);
+            case "phantoms" -> Illusions.phantoms(player);
+            case "fake_ore" -> Illusions.fakeOre(player);
+            case "screen_glitch" -> Fx.send(player, Fx.random(), 10);
+            case "collectors" -> Chasers.start(player, false);
+            case "hunters" -> Chasers.start(player, true);
+            case "dealer" -> Npcs.spawn(player, false);
+            case "tolik" -> Npcs.spawn(player, true);
             default -> false;
         };
         if (started) Memory.of(Util.world(player).getServer()).remember(player.getUuid(), event);

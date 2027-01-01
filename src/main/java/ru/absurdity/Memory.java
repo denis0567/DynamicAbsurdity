@@ -25,6 +25,12 @@ public class Memory extends PersistentState {
         public int bedBetrayals;
         public int arrests;
         public int pigsRefused;
+        public int debt;
+        public long due;
+        public boolean reminded;
+        public int job = -1;
+        public int wanted;
+        public int reputation;
         public List<String> history = new ArrayList<>();
         public JailRecord jail;
     }

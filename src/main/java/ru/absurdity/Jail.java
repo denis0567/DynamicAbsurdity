@@ -109,6 +109,9 @@ public final class Jail {
             ask(player, trial.question);
         } else {
             Util.say(player, "Приговор: виновен. Наказание: идти домой и подумать.", Formatting.GOLD);
+            Memory memory = Memory.of(Util.world(player).getServer());
+            memory.player(player.getUuid()).wanted = 0;
+            memory.markDirty();
             release(player);
             player.giveItemStack(new ItemStack(Items.POTATO));
         }

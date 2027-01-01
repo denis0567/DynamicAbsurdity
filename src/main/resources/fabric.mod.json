@@ -8,6 +8,9 @@
   "entrypoints": {
     "main": [
       "ru.absurdity.AbsurdMod"
+    ],
+    "client": [
+      "ru.absurdity.client.AbsurdClient"
     ]
   },
   "depends": {

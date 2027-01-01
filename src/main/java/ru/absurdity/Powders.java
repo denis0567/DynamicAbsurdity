@@ -45,6 +45,10 @@ public final class Powders {
         powder("doubt_dust", Kind.DOUBT);
         powder("strange_mix", Kind.MIX);
         SOFA_ITEM = item("flying_sofa", Item::new);
+        Money.COIN = item("coin", Item::new);
+        Money.BILL = item("bill", Item::new);
+        ITEMS.add(Money.COIN);
+        ITEMS.add(Money.BILL);
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.INGREDIENTS).register(entries -> ITEMS.forEach(entries::add));
     }
 
@@ -55,6 +59,10 @@ public final class Powders {
     private static Item item(String name, Function<Item.Settings, Item> factory) {
         RegistryKey<Item> key = RegistryKey.of(RegistryKeys.ITEM, Identifier.of("dynamic_absurdity", name));
         return Registry.register(Registries.ITEM, key, factory.apply(new Item.Settings().registryKey(key)));
+    }
+
+    public static Item byName(String name) {
+        return Registries.ITEM.get(Identifier.of("dynamic_absurdity", name));
     }
 
     public static boolean hasMoon(UUID id) {
@@ -76,6 +84,14 @@ public final class Powders {
         };
         ACTIVE.put(player.getUuid(), active);
         Util.sound(player, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, player.getX(), player.getY(), player.getZ(), 1.2f);
+
+        Fx.send(player, switch (kind) {
+            case STAR -> "waves";
+            case MOON -> "gray";
+            case RAINBOW -> "rainbow";
+            default -> "double";
+        }, kind == Kind.MOON ? 15 : active.left / 20);
+        if (kind == Kind.DOUBT) Illusions.phantoms(player);
 
         switch (kind) {
             case STAR -> {

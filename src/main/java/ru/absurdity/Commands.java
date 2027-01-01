@@ -21,6 +21,32 @@ public final class Commands {
                 .then(literal("plead").then(argument("answer", IntegerArgumentType.integer(1, 3))
                         .executes(context -> Jail.plead(context.getSource().getPlayerOrThrow(),
                                 IntegerArgumentType.getInteger(context, "answer")) ? 1 : 0)))
+                .then(literal("loan").then(argument("amount", IntegerArgumentType.integer(1))
+                        .executes(context -> Boss.loan(context.getSource().getPlayerOrThrow(),
+                                IntegerArgumentType.getInteger(context, "amount")) ? 1 : 0)))
+                .then(literal("repay").executes(context -> Boss.repay(context.getSource().getPlayerOrThrow()) ? 1 : 0))
+                .then(literal("job").executes(context -> Boss.job(context.getSource().getPlayerOrThrow()) ? 1 : 0))
+                .then(literal("bribe").executes(context -> Wanted.bribe(context.getSource().getPlayerOrThrow()) ? 1 : 0))
+                .then(literal("wallet").executes(context -> {
+                    ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+                    Memory.Player data = Memory.of(context.getSource().getServer()).player(player.getUuid());
+                    String text = "Наличные: " + Money.count(player) + ", долг: " + data.debt
+                            + ", розыск: " + data.wanted + ", репутация: " + data.reputation;
+                    context.getSource().sendFeedback(() -> Text.literal(text), false);
+                    return 1;
+                }))
+                .then(literal("fx")
+                        .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
+                        .then(argument("effect", StringArgumentType.word())
+                                .suggests((context, builder) -> {
+                                    Fx.NAMES.forEach(builder::suggest);
+                                    return builder.buildFuture();
+                                })
+                                .executes(context -> {
+                                    String effect = StringArgumentType.getString(context, "effect");
+                                    if (!Fx.NAMES.contains(effect)) return 0;
+                                    return Fx.send(context.getSource().getPlayerOrThrow(), effect, 20) ? 1 : 0;
+                                })))
                 .then(literal("trigger")
                         .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                         .then(argument("event", StringArgumentType.word())

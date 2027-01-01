@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "dynamic_absurdity:bill"
+  ],
+  "result": {
+    "id": "dynamic_absurdity:coin",
+    "count": 10
+  }
+}

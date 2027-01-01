@@ -10,7 +10,10 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.entity.passive.AnimalEntity;
+import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.passive.IronGolemEntity;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.entity.passive.WanderingTraderEntity;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
@@ -20,21 +23,31 @@ public class AbsurdMod implements ModInitializer {
     public void onInitialize() {
         Config.load();
         Powders.register();
+        Fx.register();
 
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             Engine.tick(server);
             Powders.tick(server);
             Sofa.tick(server);
+            Illusions.tick(server);
+            Npcs.tick(server);
+            Boss.tick(server);
+            Wanted.tick(server);
         });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             Engine.reset();
             Powders.clear();
             Sofa.clear();
+            Illusions.clear();
+            Npcs.clear();
+            Wanted.clear();
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             Engine.stopAll(server);
             Sofa.clear();
             Powders.clear();
+            Illusions.clear();
+            Npcs.clear();
         });
         ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> Engine.actorLoaded(entity));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Jail.onJoin(handler.player));
@@ -43,7 +56,11 @@ public class AbsurdMod implements ModInitializer {
             if (!(source.getAttacker() instanceof ServerPlayerEntity player)) return;
             // Актёры сцен не считаются за обычных животных и големов
             if (entity.getCommandTags().contains(Util.TAG)) return;
-            if (entity instanceof IronGolemEntity) Engine.golemKilled(player);
+            if (entity instanceof HostileEntity && Util.RANDOM.nextFloat() < 0.35f) {
+                Money.give(player, 1 + Util.RANDOM.nextInt(3));
+            }
+            if (entity instanceof VillagerEntity || entity instanceof WanderingTraderEntity) Wanted.crime(player);
+            else if (entity instanceof IronGolemEntity) Engine.golemKilled(player);
             else if (entity instanceof AnimalEntity) Mafia.animalKilled(player);
         });
 
@@ -61,7 +78,7 @@ public class AbsurdMod implements ModInitializer {
             if (hand != Hand.MAIN_HAND || !(player instanceof ServerPlayerEntity sp) || sp.isSpectator()) {
                 return ActionResult.PASS;
             }
-            return Engine.interact(sp, entity) ? ActionResult.SUCCESS : ActionResult.PASS;
+            return Npcs.interact(sp, entity) || Engine.interact(sp, entity) ? ActionResult.SUCCESS : ActionResult.PASS;
         });
 
         CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> Commands.register(dispatcher));
