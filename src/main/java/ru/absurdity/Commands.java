@@ -1,0 +1,85 @@
+package ru.absurdity;
+
+import com.mojang.brigadier.CommandDispatcher;
+import com.mojang.brigadier.arguments.IntegerArgumentType;
+import com.mojang.brigadier.arguments.StringArgumentType;
+import net.minecraft.command.argument.EntityArgumentType;
+import net.minecraft.server.command.CommandManager;
+import net.minecraft.server.command.ServerCommandSource;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.text.Text;
+
+import static net.minecraft.server.command.CommandManager.argument;
+import static net.minecraft.server.command.CommandManager.literal;
+
+public final class Commands {
+    private Commands() {}
+
+    public static void register(CommandDispatcher<ServerCommandSource> dispatcher) {
+        dispatcher.register(literal("absurd")
+                // Ответ в суде доступен всем игрокам
+                .then(literal("plead").then(argument("answer", IntegerArgumentType.integer(1, 3))
+                        .executes(context -> Jail.plead(context.getSource().getPlayerOrThrow(),
+                                IntegerArgumentType.getInteger(context, "answer")) ? 1 : 0)))
+                .then(literal("trigger")
+                        .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
+                        .then(argument("event", StringArgumentType.word())
+                                .suggests((context, builder) -> {
+                                    Engine.EVENT_IDS.forEach(builder::suggest);
+                                    return builder.buildFuture();
+                                })
+                                .executes(context -> trigger(context.getSource(),
+                                        context.getSource().getPlayerOrThrow(),
+                                        StringArgumentType.getString(context, "event")))
+                                .then(argument("player", EntityArgumentType.player())
+                                        .executes(context -> trigger(context.getSource(),
+                                                EntityArgumentType.getPlayer(context, "player"),
+                                                StringArgumentType.getString(context, "event"))))))
+                .then(literal("status")
+                        .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
+                        .executes(context -> status(context.getSource(), context.getSource().getPlayerOrThrow())))
+                .then(literal("calm")
+                        .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
+                        .executes(context -> {
+                            ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+                            Engine.stop(player);
+                            Jail.release(player);
+                            return 1;
+                        }))
+                .then(literal("reload")
+                        .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
+                        .executes(context -> {
+                            Config.load();
+                            context.getSource().sendFeedback(() -> Text.literal("Конфиг перечитан."), false);
+                            return 1;
+                        })));
+    }
+
+    private static int trigger(ServerCommandSource source, ServerPlayerEntity player, String event) {
+        if (event.equals("bed_traitor")) {
+            source.sendError(Text.literal("Кровать срабатывает сама: кликни по ней ночью."));
+            return 0;
+        }
+        if (Jail.isJailed(player)) {
+            source.sendError(Text.literal("Игрок под судом. Сначала /absurd calm."));
+            return 0;
+        }
+        Engine.stop(player);
+        if (!Engine.trigger(player, event)) {
+            source.sendError(Text.literal("Не запустилось: неизвестное событие или не подходит обстановка."));
+            return 0;
+        }
+        return 1;
+    }
+
+    private static int status(ServerCommandSource source, ServerPlayerEntity player) {
+        Memory.Player data = Memory.of(source.getServer()).player(player.getUuid());
+        String text = "До случайного события: " + Engine.secondsToNext(player) + " с"
+                + "\nЖивотных на счету мафии: " + data.animalKills + "/" + Config.get.mafiaKillThreshold
+                + "\nГолемов: " + data.golemKills + ", арестов: " + data.arrests
+                + ", побегов кровати: " + data.bedBetrayals
+                + "\nИстория: " + String.join(", ", data.history);
+        source.sendFeedback(() -> Text.literal(text), false);
+        return 1;
+    }
+}

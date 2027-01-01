@@ -1,0 +1,56 @@
+package ru.absurdity;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.entity.passive.AnimalEntity;
+import net.minecraft.entity.passive.IronGolemEntity;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+
+public class AbsurdMod implements ModInitializer {
+    @Override
+    public void onInitialize() {
+        Config.load();
+
+        ServerTickEvents.END_SERVER_TICK.register(Engine::tick);
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> Engine.reset());
+        ServerLifecycleEvents.SERVER_STOPPING.register(server -> Engine.stopAll(server));
+        ServerEntityEvents.ENTITY_LOAD.register((entity, world) -> Engine.actorLoaded(entity));
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> Jail.onJoin(handler.player));
+
+        ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
+            if (!(source.getAttacker() instanceof ServerPlayerEntity player)) return;
+            // Актёры сцен не считаются за обычных животных и големов
+            if (entity.getCommandTags().contains(Util.TAG)) return;
+            if (entity instanceof IronGolemEntity) Engine.golemKilled(player);
+            else if (entity instanceof AnimalEntity) Mafia.animalKilled(player);
+        });
+
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) ->
+                !(entity instanceof ServerPlayerEntity player && Jail.isJailed(player)));
+
+        UseBlockCallback.EVENT.register((player, world, hand, hit) -> {
+            if (hand != Hand.MAIN_HAND || !(player instanceof ServerPlayerEntity sp) || sp.isSpectator()) {
+                return ActionResult.PASS;
+            }
+            return BedTraitor.tryEscape(sp, hit.getBlockPos()) ? ActionResult.SUCCESS : ActionResult.PASS;
+        });
+
+        UseEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (hand != Hand.MAIN_HAND || !(player instanceof ServerPlayerEntity sp) || sp.isSpectator()) {
+                return ActionResult.PASS;
+            }
+            return Engine.interact(sp, entity) ? ActionResult.SUCCESS : ActionResult.PASS;
+        });
+
+        CommandRegistrationCallback.EVENT.register((dispatcher, access, env) -> Commands.register(dispatcher));
+    }
+}
