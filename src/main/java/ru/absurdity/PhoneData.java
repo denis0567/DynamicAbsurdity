@@ -10,6 +10,12 @@ public class PhoneData {
     public int debt;
     public int wanted;
     public int reputation;
+    public int bizType = -1;
+    public int bizLevel;
+    public int bizTill;
+    public boolean bizBroken;
+    public boolean house;
+    public int houseX, houseY, houseZ;
     public String job = "";
     public List<String> messages = new ArrayList<>();
     public List<String> board = new ArrayList<>();

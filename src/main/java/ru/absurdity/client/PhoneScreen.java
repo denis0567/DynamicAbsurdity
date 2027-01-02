@@ -9,6 +9,8 @@ import net.minecraft.text.OrderedText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Util;
+import ru.absurdity.Business;
+import ru.absurdity.Housing;
 import ru.absurdity.PhoneData;
 
 import java.io.File;
@@ -30,7 +32,7 @@ public class PhoneScreen extends Screen {
     private enum App {
         HOME("", ""), SMS("sms", "Сообщения"), BANK("bank", "Банк"), BOARD("board", "Доска"),
         SHOP("shop", "Доставка"), CONTACTS("contacts", "Контакты"), CAMERA("camera", "Камера"),
-        TOLIK("tolik", "Толик"), GALLERY("gallery", "Галерея"), SETTINGS("settings", "Настройки");
+        TOLIK("tolik", "Толик"), BUSINESS("business", "Бизнес"), HOUSE("house", "Жильё"), GALLERY("gallery", "Галерея"), SETTINGS("settings", "Настройки");
 
         final String icon;
         final String title;
@@ -53,6 +55,7 @@ public class PhoneScreen extends Screen {
     private int left;
     private int top;
     private int scroll;
+    private boolean confirmSell;
 
     public PhoneScreen(PhoneData data) {
         super(Text.literal("Смартфон"));
@@ -80,6 +83,7 @@ public class PhoneScreen extends Screen {
         app = next;
         scroll = 0;
         input = null;
+        confirmSell = false;
         if (next == App.SMS) markRead();
         clearAndInit();
     }
@@ -197,6 +201,8 @@ public class PhoneScreen extends Screen {
                 case CONTACTS -> contacts(context, mouseX, mouseY);
                 case CAMERA -> camera(context, mouseX, mouseY);
                 case TOLIK -> tolik(context, mouseX, mouseY);
+                case BUSINESS -> business(context, mouseX, mouseY);
+                case HOUSE -> house(context, mouseX, mouseY);
                 case GALLERY -> gallery(context, mouseX, mouseY);
                 case SETTINGS -> settings(context, mouseX, mouseY);
                 default -> { }
@@ -226,20 +232,20 @@ public class PhoneScreen extends Screen {
     }
 
     private void home(DrawContext context, int mx, int my) {
-        centered(context, "AbsurdOS", left + W / 2, top + 20, 0xFFE0D8FF);
+        centered(context, "AbsurdOS", left + W / 2, top + 18, 0xFFE0D8FF);
         App[] apps = App.values();
         for (int i = 1; i < apps.length; i++) {
             App target = apps[i];
             int x = left + 11 + ((i - 1) % 3) * 53;
-            int y = top + 40 + ((i - 1) / 3) * 55;
+            int y = top + 31 + ((i - 1) / 3) * 47;
             icon(context, target, x, y);
             if (inside(mx, my, x, y, 32, 32)) round(context, x, y, 32, 32, 0x35FFFFFF);
-            centered(context, target.title, x + 16, y + 36, WHITE);
+            centered(context, target.title, x + 16, y + 34, WHITE);
             if (target == App.SMS && !lastMessage().equals(seenMessage)) {
                 round(context, x + 25, y - 4, 11, 11, 0xFFE8404A);
                 centered(context, "!", x + 31, y - 2, WHITE);
             }
-            hits.add(new Hit(x - 5, y, 42, 46, () -> {
+            hits.add(new Hit(x - 5, y, 42, 43, () -> {
                 if (target == App.CAMERA || target == App.GALLERY || target == App.SETTINGS) open(target);
                 else {
                     command("absurd phone refresh");
@@ -372,6 +378,74 @@ public class PhoneScreen extends Screen {
         }
         button(context, mx, my, "Взять / сдать (рядом)", left + 8, top + 190, W - 16, CARD,
                 () -> command("absurd job"));
+    }
+
+    private void sellButton(DrawContext context, int mx, int my, int y, String command) {
+        button(context, mx, my, confirmSell ? "Точно продать?" : "Продать за полцены", left + 8, y, W - 16,
+                0xFF8A2F3B, () -> {
+                    if (confirmSell) command(command);
+                    confirmSell = !confirmSell;
+                });
+    }
+
+    private void business(DrawContext context, int mx, int my) {
+        text(context, "На счёте: " + data.account, left + 10, top + 36, GREEN);
+        int type = data.bizType;
+        if (type < 0 || type >= Business.NAMES.length) {
+            for (int i = 0; i < Business.NAMES.length; i++) {
+                int number = i;
+                int y = top + 50 + i * 44;
+                round(context, left + 6, y, W - 12, 40, CARD);
+                text(context, textRenderer.trimToWidth(Business.NAMES[i], W - 22), left + 11, y + 5, WHITE);
+                text(context, Business.PRICES[i] + " мон.", left + 11, y + 24, SOFT);
+                button(context, mx, my, "Купить", left + W - 52, y + 20, 42,
+                        data.account >= Business.PRICES[i] ? ACCENT : 0xFF55596A,
+                        () -> command("absurd phone biz buy" + number));
+            }
+            return;
+        }
+        round(context, left + 6, top + 50, W - 12, 60, CARD);
+        text(context, textRenderer.trimToWidth(Business.NAMES[type], W - 22), left + 11, top + 55, WHITE);
+        text(context, "Уровень: " + data.bizLevel + " из 3", left + 11, top + 68, SOFT);
+        text(context, "В кассе: " + data.bizTill, left + 11, top + 81, GREEN);
+        text(context, data.bizBroken ? "Сломано! Дохода нет" : "Работает", left + 11, top + 94,
+                data.bizBroken ? RED : SOFT);
+        button(context, mx, my, "Забрать кассу", left + 8, top + 116, W - 16, 0xFF2E8B57,
+                () -> command("absurd phone biz collect"));
+        if (data.bizLevel < 3) {
+            button(context, mx, my, "Улучшить (" + Business.upgradePrice(type, data.bizLevel) + ")", left + 8,
+                    top + 136, W - 16, ACCENT, () -> command("absurd phone biz upgrade"));
+        }
+        if (data.bizBroken) {
+            button(context, mx, my, "Починить (" + Business.repairPrice(type) + ")", left + 8, top + 156, W - 16,
+                    0xFF8A6D2F, () -> command("absurd phone biz repair"));
+        }
+        sellButton(context, mx, my, top + 190, "absurd phone biz sell");
+    }
+
+    private void house(DrawContext context, int mx, int my) {
+        text(context, "На счёте: " + data.account, left + 10, top + 36, GREEN);
+        Identifier id = Identifier.of("dynamic_absurdity", "textures/gui/phone/house.png");
+        context.drawTexture(RenderPipelines.GUI_TEXTURED, id, left + W / 2 - 16, top + 52, 0, 0, 32, 32, 32, 32);
+        if (!data.house) {
+            centered(context, "Домик 5×5", left + W / 2, top + 92, WHITE);
+            centered(context, Housing.PRICE + " монет", left + W / 2, top + 104, SOFT);
+            centered(context, "Встань перед ровной", left + W / 2, top + 124, SOFT);
+            centered(context, "пустой площадкой", left + W / 2, top + 135, SOFT);
+            button(context, mx, my, "Купить и построить", left + 8, top + 156, W - 16,
+                    data.account >= Housing.PRICE ? ACCENT : 0xFF55596A, () -> {
+                        command("absurd phone house buy");
+                        close();
+                    });
+            return;
+        }
+        centered(context, "Твой дом", left + W / 2, top + 92, WHITE);
+        centered(context, data.houseX + " " + data.houseY + " " + data.houseZ, left + W / 2, top + 104, SOFT);
+        button(context, mx, my, "Такси домой (" + Housing.TAXI + ")", left + 8, top + 128, W - 16, ACCENT, () -> {
+            command("absurd phone house taxi");
+            close();
+        });
+        sellButton(context, mx, my, top + 190, "absurd phone house sell");
     }
 
     private void gallery(DrawContext context, int mx, int my) {

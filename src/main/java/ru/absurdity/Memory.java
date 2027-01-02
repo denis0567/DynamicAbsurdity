@@ -32,6 +32,13 @@ public class Memory extends PersistentState {
         public int wanted;
         public int reputation;
         public int account;
+        public int bizType = -1;
+        public int bizLevel;
+        public int bizTill;
+        public boolean bizBroken;
+        public boolean house;
+        public int houseX, houseY, houseZ;
+        public String houseFacing = "north";
         public boolean phoneGiven;
         public List<String> inbox = new ArrayList<>();
         public List<String> history = new ArrayList<>();

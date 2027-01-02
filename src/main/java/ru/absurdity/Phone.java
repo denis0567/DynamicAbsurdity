@@ -82,6 +82,14 @@ public final class Phone {
         screen.wanted = data.wanted;
         screen.reputation = data.reputation;
         screen.job = Boss.jobText(data.job);
+        screen.bizType = data.bizType;
+        screen.bizLevel = data.bizLevel;
+        screen.bizTill = data.bizTill;
+        screen.bizBroken = data.bizBroken;
+        screen.house = data.house;
+        screen.houseX = data.houseX;
+        screen.houseY = data.houseY;
+        screen.houseZ = data.houseZ;
         screen.messages.addAll(data.inbox);
         screen.board.addAll(memory.board());
         for (ServerPlayerEntity other : Util.world(player).getServer().getPlayerManager().getPlayerList()) {
@@ -90,7 +98,7 @@ public final class Phone {
         ServerPlayNetworking.send(player, new PhonePayload(GSON.toJson(screen), open));
     }
 
-    private static boolean check(ServerPlayerEntity player) {
+    static boolean check(ServerPlayerEntity player) {
         if (Jail.isJailed(player)) {
             Util.say(player, "Телефон изъят до конца суда.", Formatting.GRAY);
             return false;

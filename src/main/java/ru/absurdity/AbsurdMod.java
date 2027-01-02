@@ -41,6 +41,7 @@ public class AbsurdMod implements ModInitializer {
             Boss.tick(server);
             Wanted.tick(server);
             Phone.tick(server);
+            Business.tick(server);
         });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             Engine.reset();

@@ -76,6 +76,16 @@ public final class Commands {
                         .then(literal("call").then(argument("name", StringArgumentType.word())
                                 .executes(context -> Phone.call(context.getSource().getPlayerOrThrow(),
                                         StringArgumentType.getString(context, "name")) ? 1 : 0)))
+                        .then(literal("biz").then(argument("action", StringArgumentType.word())
+                                .executes(context -> Business.act(context.getSource().getPlayerOrThrow(),
+                                        StringArgumentType.getString(context, "action")) ? 1 : 0)))
+                        .then(literal("house")
+                                .then(literal("buy").executes(context ->
+                                        Housing.buy(context.getSource().getPlayerOrThrow()) ? 1 : 0))
+                                .then(literal("sell").executes(context ->
+                                        Housing.sell(context.getSource().getPlayerOrThrow()) ? 1 : 0))
+                                .then(literal("taxi").executes(context ->
+                                        Housing.taxi(context.getSource().getPlayerOrThrow()) ? 1 : 0)))
                         .then(literal("photo").executes(context ->
                                 Phone.photo(context.getSource().getPlayerOrThrow()) ? 1 : 0)))
                 .then(literal("trigger")
