@@ -15,7 +15,8 @@ public final class Engine {
     public static final List<String> EVENT_IDS = List.of(
             "bed_traitor", "animal_mafia", "golem_trial", "chicken_rain", "fake_creeper",
             "whisper", "fake_join", "talking_item", "tax_pig", "phantoms", "fake_ore", "screen_glitch",
-            "collectors", "hunters", "dealer", "tolik", "village_npcs", "phone_call", "business");
+            "collectors", "hunters", "dealer", "tolik", "village_npcs", "phone_call", "business",
+            "dependent_village", "secret_shop");
     /** События, которые режиссёр запускает сам по таймеру. */
     private static final List<String> RANDOM_EVENTS = List.of(
             "chicken_rain", "fake_creeper", "whisper", "fake_join", "talking_item", "tax_pig",
@@ -157,6 +158,8 @@ public final class Engine {
             case "phantoms" -> Illusions.phantoms(player);
             case "fake_ore" -> Illusions.fakeOre(player);
             case "screen_glitch" -> Fx.send(player, Fx.random(), 10);
+            case "dependent_village" -> Village.makeDependent(player);
+            case "secret_shop" -> Village.forceShop(player);
             case "business" -> Business.customer(player);
             case "phone_call" -> Phone.strangeCall(player);
             case "collectors" -> Chasers.start(player, false);

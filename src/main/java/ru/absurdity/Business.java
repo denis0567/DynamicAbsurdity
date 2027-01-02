@@ -62,6 +62,10 @@ public final class Business {
 
     private Business() {}
 
+    static boolean visiting(UUID villager) {
+        return VISITS.containsKey(villager);
+    }
+
     public static void clear() {
         VISITS.clear();
     }

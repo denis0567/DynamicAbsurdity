@@ -42,6 +42,7 @@ public class AbsurdMod implements ModInitializer {
             Wanted.tick(server);
             Phone.tick(server);
             Business.tick(server);
+            Village.tick(server);
         });
         ServerLifecycleEvents.SERVER_STARTED.register(server -> {
             Engine.reset();
@@ -51,6 +52,7 @@ public class AbsurdMod implements ModInitializer {
             Npcs.clear();
             Wanted.clear();
             Business.clear();
+            Village.clear();
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             Engine.stopAll(server);

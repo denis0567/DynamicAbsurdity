@@ -89,13 +89,13 @@ public final class Npcs {
         buy(offers, Items.EMERALD, 1, 4);
     }
 
-    private static void sell(TradeOfferList offers, int price, ItemStack goods) {
+    static void sell(TradeOfferList offers, int price, ItemStack goods) {
         Item currency = price > 30 ? Money.BILL : Money.COIN;
         int amount = price > 30 ? (price + 9) / 10 : price;
         offers.add(new TradeOffer(new TradedItem(currency, amount), goods, 8, 1, 0.0f));
     }
 
-    private static void buy(TradeOfferList offers, Item item, int amount, int coins) {
+    static void buy(TradeOfferList offers, Item item, int amount, int coins) {
         offers.add(new TradeOffer(new TradedItem(item, amount), new ItemStack(Money.COIN, coins), 12, 1, 0.0f));
     }
 

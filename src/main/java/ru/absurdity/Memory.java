@@ -64,6 +64,7 @@ public class Memory extends PersistentState {
     private static class Data {
         Map<String, Player> players = new HashMap<>();
         List<String> board = new ArrayList<>();
+        List<Village.Record> villages = new ArrayList<>();
     }
 
     private final Data data;
@@ -108,6 +109,11 @@ public class Memory extends PersistentState {
     public List<String> board() {
         if (data.board == null) data.board = new ArrayList<>();
         return data.board;
+    }
+
+    public List<Village.Record> villages() {
+        if (data.villages == null) data.villages = new ArrayList<>();
+        return data.villages;
     }
 
     /** После любого изменения вызывай markDirty(). */
