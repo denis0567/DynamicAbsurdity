@@ -49,6 +49,11 @@ public final class Commands {
                                 })))
                 .then(literal("answer").executes(context -> Phone.answer(context.getSource().getPlayerOrThrow()) ? 1 : 0))
                 .then(literal("phone")
+                        .then(literal("refresh").executes(context -> {
+                            ServerPlayerEntity player = context.getSource().getPlayerOrThrow();
+                            if (Phone.has(player)) Phone.send(player, false);
+                            return 1;
+                        }))
                         .then(literal("deposit").then(argument("amount", IntegerArgumentType.integer(1))
                                 .executes(context -> Phone.deposit(context.getSource().getPlayerOrThrow(),
                                         IntegerArgumentType.getInteger(context, "amount")) ? 1 : 0)))

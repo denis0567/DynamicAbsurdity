@@ -84,6 +84,11 @@ public final class Boss {
         return true;
     }
 
+    public static String jobText(int job) {
+        if (job < 0 || job >= JOBS.length) return "";
+        return "Принести " + JOBS[job].amount + " " + JOBS[job].what + ", оплата " + JOBS[job].pay;
+    }
+
     public static boolean job(ServerPlayerEntity player) {
         if (!Npcs.nearBoss(player)) {
             Util.say(player, "Поручения выдаёт и принимает Толик лично.", Formatting.GRAY);
@@ -109,6 +114,7 @@ public final class Boss {
             Util.say(player, "Дядя Толик: «Красиво сработано».", Formatting.GREEN);
         }
         memory.markDirty();
+        if (Phone.has(player)) Phone.send(player, false);
         return true;
     }
 

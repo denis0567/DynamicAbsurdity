@@ -80,6 +80,8 @@ public final class Phone {
         screen.account = data.account;
         screen.debt = data.debt;
         screen.wanted = data.wanted;
+        screen.reputation = data.reputation;
+        screen.job = Boss.jobText(data.job);
         screen.messages.addAll(data.inbox);
         screen.board.addAll(memory.board());
         for (ServerPlayerEntity other : Util.world(player).getServer().getPlayerManager().getPlayerList()) {

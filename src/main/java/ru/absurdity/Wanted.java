@@ -34,6 +34,7 @@ public final class Wanted {
         Money.take(player, price);
         data.wanted = 0;
         memory.markDirty();
+        if (Phone.has(player)) Phone.send(player, false);
         Util.say(player, "Деньги приняты. Свидетели всё забыли.", Formatting.GREEN);
         return true;
     }

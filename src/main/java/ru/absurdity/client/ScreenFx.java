@@ -35,6 +35,10 @@ public final class ScreenFx {
         }
     }
 
+    public static int level() {
+        return level;
+    }
+
     public static void setLevel(int value) {
         level = value;
         try {

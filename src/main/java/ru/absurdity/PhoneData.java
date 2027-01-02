@@ -9,6 +9,8 @@ public class PhoneData {
     public int account;
     public int debt;
     public int wanted;
+    public int reputation;
+    public String job = "";
     public List<String> messages = new ArrayList<>();
     public List<String> board = new ArrayList<>();
     public List<String> players = new ArrayList<>();
