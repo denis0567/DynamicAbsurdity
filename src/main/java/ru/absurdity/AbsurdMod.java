@@ -50,6 +50,7 @@ public class AbsurdMod implements ModInitializer {
             Illusions.clear();
             Npcs.clear();
             Wanted.clear();
+            Business.clear();
         });
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> {
             Engine.stopAll(server);

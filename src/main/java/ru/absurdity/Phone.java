@@ -75,6 +75,7 @@ public final class Phone {
         if (!ServerPlayNetworking.canSend(player, PhonePayload.ID)) return;
         Memory memory = memory(player);
         Memory.Player data = memory.player(player.getUuid());
+        Business.migrate(memory, data);
         PhoneData screen = new PhoneData();
         screen.cash = Money.count(player);
         screen.account = data.account;
@@ -86,6 +87,16 @@ public final class Phone {
         screen.bizLevel = data.bizLevel;
         screen.bizTill = data.bizTill;
         screen.bizBroken = data.bizBroken;
+        screen.bizX = data.bizX;
+        screen.bizY = data.bizY;
+        screen.bizZ = data.bizZ;
+        screen.bizStock = data.bizStock;
+        screen.bizPrice = data.bizPrice;
+        screen.bizStaff = data.bizStaff.size();
+        screen.bizSales = data.bizSales;
+        screen.bizRevenue = data.bizRevenue;
+        screen.bizLastRevenue = data.bizLastRevenue;
+        screen.bizLastCosts = data.bizLastCosts;
         screen.house = data.house;
         screen.houseX = data.houseX;
         screen.houseY = data.houseY;

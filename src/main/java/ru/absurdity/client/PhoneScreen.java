@@ -389,38 +389,60 @@ public class PhoneScreen extends Screen {
     }
 
     private void business(DrawContext context, int mx, int my) {
-        text(context, "На счёте: " + data.account, left + 10, top + 36, GREEN);
+        text(context, "На счёте: " + data.account, left + 10, top + 34, GREEN);
         int type = data.bizType;
         if (type < 0 || type >= Business.NAMES.length) {
             for (int i = 0; i < Business.NAMES.length; i++) {
                 int number = i;
-                int y = top + 50 + i * 44;
-                round(context, left + 6, y, W - 12, 40, CARD);
+                int y = top + 46 + i * 39;
+                round(context, left + 6, y, W - 12, 36, CARD);
                 text(context, textRenderer.trimToWidth(Business.NAMES[i], W - 22), left + 11, y + 5, WHITE);
-                text(context, Business.PRICES[i] + " мон.", left + 11, y + 24, SOFT);
-                button(context, mx, my, "Купить", left + W - 52, y + 20, 42,
-                        data.account >= Business.PRICES[i] ? ACCENT : 0xFF55596A,
-                        () -> command("absurd phone biz buy" + number));
+                text(context, Business.PRICES[i] + " мон.", left + 11, y + 22, SOFT);
+                button(context, mx, my, "Открыть", left + W - 54, y + 17, 44,
+                        data.account >= Business.PRICES[i] ? ACCENT : 0xFF55596A, () -> {
+                            command("absurd phone biz buy" + number);
+                            close();
+                        });
             }
+            centered(context, "Только у деревни, 7×5", left + W / 2, top + 206, SOFT);
             return;
         }
-        round(context, left + 6, top + 50, W - 12, 60, CARD);
-        text(context, textRenderer.trimToWidth(Business.NAMES[type], W - 22), left + 11, top + 55, WHITE);
-        text(context, "Уровень: " + data.bizLevel + " из 3", left + 11, top + 68, SOFT);
-        text(context, "В кассе: " + data.bizTill, left + 11, top + 81, GREEN);
-        text(context, data.bizBroken ? "Сломано! Дохода нет" : "Работает", left + 11, top + 94,
-                data.bizBroken ? RED : SOFT);
-        button(context, mx, my, "Забрать кассу", left + 8, top + 116, W - 16, 0xFF2E8B57,
+        round(context, left + 6, top + 45, W - 12, 75, CARD);
+        int x = left + 10;
+        text(context, textRenderer.trimToWidth(Business.NAMES[type], 108), x, top + 48, WHITE);
+        text(context, "ур." + data.bizLevel, left + W - 30, top + 48, SOFT);
+        text(context, data.bizBroken ? "Закрыто: нужен ремонт" : data.bizX + " " + data.bizY + " " + data.bizZ,
+                x, top + 58, data.bizBroken ? RED : SOFT);
+        text(context, "Товар: " + data.bizStock + "/" + Business.capacity(data.bizLevel), x, top + 68,
+                data.bizStock == 0 ? RED : WHITE);
+        text(context, "Касса: " + data.bizTill + "  Штат: " + data.bizStaff, x, top + 78, GREEN);
+        text(context, "Сегодня: " + data.bizSales + " прод., " + data.bizRevenue, x, top + 88, WHITE);
+        text(context, "Вчера: +" + data.bizLastRevenue + " / -" + data.bizLastCosts, x, top + 98, SOFT);
+        int daily = Business.RENT[type] + Business.WAGE * data.bizStaff;
+        text(context, "Расходы в день: " + daily, x, top + 108, SOFT);
+
+        int half = (W - 20) / 2;
+        int second = left + 12 + half;
+        button(context, mx, my, "Забрать кассу", left + 8, top + 124, W - 16, 0xFF2E8B57,
                 () -> command("absurd phone biz collect"));
-        if (data.bizLevel < 3) {
-            button(context, mx, my, "Улучшить (" + Business.upgradePrice(type, data.bizLevel) + ")", left + 8,
-                    top + 136, W - 16, ACCENT, () -> command("absurd phone biz upgrade"));
-        }
+        button(context, mx, my, "Товар (" + Business.STOCK_PRICES[type] + ")", left + 8, top + 143, W - 16,
+                ACCENT, () -> command("absurd phone biz restock"));
+        int price = Math.max(0, Math.min(2, data.bizPrice));
+        button(context, mx, my, "Цены: " + Business.PRICE_NAMES[price], left + 8, top + 162, W - 16, CARD,
+                () -> command("absurd phone biz price"));
+        button(context, mx, my, "Нанять", left + 8, top + 181, half, CARD, () -> command("absurd phone biz hire"));
+        button(context, mx, my, "Уволить", second, top + 181, half, CARD, () -> command("absurd phone biz fire"));
         if (data.bizBroken) {
-            button(context, mx, my, "Починить (" + Business.repairPrice(type) + ")", left + 8, top + 156, W - 16,
-                    0xFF8A6D2F, () -> command("absurd phone biz repair"));
+            button(context, mx, my, "Чинить " + Business.repairPrice(type), left + 8, top + 200, half, 0xFF8A6D2F,
+                    () -> command("absurd phone biz repair"));
+        } else if (data.bizLevel < 3) {
+            button(context, mx, my, "Ур. " + Business.upgradePrice(type, data.bizLevel), left + 8, top + 200, half,
+                    ACCENT, () -> command("absurd phone biz upgrade"));
         }
-        sellButton(context, mx, my, top + 190, "absurd phone biz sell");
+        button(context, mx, my, confirmSell ? "Точно?" : "Продать", second, top + 200, half, 0xFF8A2F3B, () -> {
+            if (confirmSell) command("absurd phone biz sell");
+            confirmSell = !confirmSell;
+        });
     }
 
     private void house(DrawContext context, int mx, int my) {

@@ -157,7 +157,7 @@ public final class Engine {
             case "phantoms" -> Illusions.phantoms(player);
             case "fake_ore" -> Illusions.fakeOre(player);
             case "screen_glitch" -> Fx.send(player, Fx.random(), 10);
-            case "business" -> Business.payout(player);
+            case "business" -> Business.customer(player);
             case "phone_call" -> Phone.strangeCall(player);
             case "collectors" -> Chasers.start(player, false);
             case "hunters" -> Chasers.start(player, true);

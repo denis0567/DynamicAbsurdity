@@ -36,6 +36,17 @@ public class Memory extends PersistentState {
         public int bizLevel;
         public int bizTill;
         public boolean bizBroken;
+        public boolean bizPlaced;
+        public int bizX, bizY, bizZ;
+        public String bizFacing = "north";
+        public int bizStock;
+        public int bizPrice = 1;
+        public List<String> bizStaff = new ArrayList<>();
+        public int bizDayTicks;
+        public int bizSales;
+        public int bizRevenue;
+        public int bizLastRevenue;
+        public int bizLastCosts;
         public boolean house;
         public int houseX, houseY, houseZ;
         public String houseFacing = "north";

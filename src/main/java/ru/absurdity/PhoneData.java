@@ -14,6 +14,14 @@ public class PhoneData {
     public int bizLevel;
     public int bizTill;
     public boolean bizBroken;
+    public int bizX, bizY, bizZ;
+    public int bizStock;
+    public int bizPrice;
+    public int bizStaff;
+    public int bizSales;
+    public int bizRevenue;
+    public int bizLastRevenue;
+    public int bizLastCosts;
     public boolean house;
     public int houseX, houseY, houseZ;
     public String job = "";
